@@ -13,19 +13,6 @@ The December 9 *Star Wars Battlefront II* update altered the game's EBX data str
 
 ---
 
-## 🚀 Installation
-1.  **Back up** your existing Frosty Mod Manager directory.
-2.  **Extract** this release into a clean folder *outside* your existing Frosty installation (e.g., `C:\Frosty\FrostyMM-1.0.6.4`).
-3.  *(Optional)* Install the included `.NET Framework 4.7.2` / `VC++` redistributables if the app fails to launch on a fresh Windows install. *(Note: This build targets `.NET Framework 4.8`, which is built into Windows 10 1903+ and Windows 11).*
-4.  Launch `FrostyModManager.exe` and point it to your *Star Wars Battlefront II* executable as usual.
-
-> **Note:** Keep `FrostyModManager.exe.config` in the same directory as `FrostyModManager.exe`—it contains required assembly binding redirects.
-
-### Verifying the Build
-Right-click `FrostyModManager.exe` → **Properties** → **Details** to confirm the **File version** reads `1.0.6.4`. The assembly version is also displayed in the app's title bar and **About** window.
-
----
-
 ## 🛠️ Generating a New SDK (Dec 9 Patch)
 Because the SDK is dumped directly from active process memory, you must run this process locally while the patched Windows version of the game is running:
 
