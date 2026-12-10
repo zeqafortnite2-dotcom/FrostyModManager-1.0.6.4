@@ -1,4 +1,4 @@
-# Frosty Mod Manager 1.0.6.4
+# Frosty Mod Manager 1.0.6.4 made by Zeqa and Darkness93_ttv
 
 Built from the official FrostyToolsuite `v1.0.6.3` source (`CadeEvs/FrostyToolsuite`, commit `e400dcb`), recompiled, version-stamped **1.0.6.4**, and packaged against the exact Frosty assemblies from your own 1.0.6.3 install.
 
