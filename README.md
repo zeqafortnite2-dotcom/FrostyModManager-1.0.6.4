@@ -1,5 +1,5 @@
-#  Built by Zeqa and [Darkness93_ttv](https://www.twitch.tv/darkness93_ttv) On Twitch
-Frosty Mod Manager 1.0.6.4
+#  Frosty Mod Manager 1.0.6.4 Built by Zeqa and [Darkness93_ttv](https://www.twitch.tv/darkness93_ttv) On Twitch
+Frosty Mod Manager 1.0.6.4 is
 A community-compiled release of Frosty Mod Manager built directly from the official `CadeEvs/FrostyToolsuite` `v1.0.6.3` source (`e400dcb`), version-stamped to **1.0.6.4**. This release fixes several underlying bugs, adds a type-5 shader block patch, and introduces resilient SDK generation diagnostics.
 
 ---
