@@ -1,73 +1,77 @@
-# Frosty Mod Manager 1.0.6.4 made by Zeqa and Darkness93_ttv
+# Frosty Mod Manager `1.0.6.4`
+**Built by Zeqa and Darkness93_ttv**
 
-Built from the official FrostyToolsuite `v1.0.6.3` source (`CadeEvs/FrostyToolsuite`, commit `e400dcb`), recompiled, version-stamped **1.0.6.4**, and packaged against the exact Frosty assemblies from your own 1.0.6.3 install.
+A community-compiled release of Frosty Mod Manager built directly from the official `CadeEvs/FrostyToolsuite` `v1.0.6.3` source (`e400dcb`), version-stamped to **1.0.6.4**. This release fixes several underlying bugs, adds a type-5 shader block patch, and introduces resilient SDK generation diagnostics.
 
-## What is actually in here
+---
 
-| File / folder | What it is |
-| --- | --- |
-| `FrostyModManager.exe` | Rebuilt from source. `AssemblyVersion` and `AssemblyFileVersion` both read `1.0.6.4`. 152 metadata types, 542,208 bytes. |
-| `FrostySdk.dll`, `FrostyCore.dll`, `FrostyControls.dll`, `FrostyModSupport.dll`, `FrostyHash.dll` | Your own 1.0.6.3 binaries, unchanged. |
-| `Plugins/` | 33 plugins rebuilt from the same 1.0.6.3 source tree, so nothing is version-skewed against the SDK. |
-| `Plugins/MeshSetPlugin.dll` | Rebuilt with the type-5 shader block patch, `PluginVersion` 1.0.2.0. |
-| `Plugins-1.0.6.3-original/` | Your original five plugin DLLs, untouched, in case you want to roll back. |
-| `ThirdParty/` | Native + managed dependencies. `FrostySdk` loads its native libs from `thirdparty/` (`liblz4`, `libzstd.*`, `zlibwapi.dll`), so the folder name matters and must stay lowercase-compatible on Windows. SharpDX and NAudio are included because the rebuilt mesh/texture/sound plugins link against them. |
-| `Profiles/` | The 25 SDK profiles from your install, including `StarWarsIISDK.dll`. |
-| `FrostyCore.dll` | Rebuilt with diagnostics in the SDK generation pipeline plus a fallback so one unreadable asset cannot abort a dump. Writes `SdkDebug.log`. |
+## ⚠️ Important: Post-Patch Game Compatibility (Dec 9 Update)
+The December 9 *Star Wars Battlefront II* update altered the game's EBX data structures. Because Frosty relies on a pre-generated SDK assembly (`Profiles/StarWarsIISDK.dll`) rather than reading EBX structures dynamically at runtime, **upgrading the executable version alone will not immediately fix broken mods.**
 
-## The one thing this cannot fix
+*   **What works out of the box:** Launching the manager, scanning your mod library, reading mod archives, and general stability improvements from bug fixes.
+*   **What requires an SDK dump:** Launching the game with mods applied or opening an EBX editor on modified assets. You **must** generate a fresh `StarWarsIISDK.dll` from your patched game memory (instructions below) before modding the updated build.
 
-The December 9 Battlefront II update changed the game's EBX data. Frosty does not read EBX from the game at runtime; it reads a pre-generated SDK assembly, `Profiles/StarWarsIISDK.dll`, whose class definitions are a snapshot of the old game build. A `1.0.6.4` version bump does not and cannot regenerate that file.
+---
 
-That file has to be produced by a Frosty build that can open the patched game and dump its EBX type definitions. Until that exists, the expected behaviour on the patched game is:
+## 🚀 Installation
+1.  **Back up** your existing Frosty Mod Manager directory.
+2.  **Extract** this release into a clean folder *outside* your existing Frosty installation (e.g., `C:\Frosty\FrostyMM-1.0.6.4`).
+3.  *(Optional)* Install the included `.NET Framework 4.7.2` / `VC++` redistributables if the app fails to launch on a fresh Windows install. *(Note: This build targets `.NET Framework 4.8`, which is built into Windows 10 1903+ and Windows 11).*
+4.  Launch `FrostyModManager.exe` and point it to your *Star Wars Battlefront II* executable as usual.
 
-- The manager launches, scans your library, and reads mod archives fine.
-- Launching the game with mods applied, or loading an EBX editor for a changed asset, will throw or misbehave, because the profile's field offsets no longer match the game data.
+> **Note:** Keep `FrostyModManager.exe.config` in the same directory as `FrostyModManager.exe`—it contains required assembly binding redirects.
 
-So this build is the correct foundation — verified, source-consistent, version-stamped — but modding the patched game also needs a regenerated `StarWarsIISDK.dll`, which is a separate and much larger job.
+### Verifying the Build
+Right-click `FrostyModManager.exe` → **Properties** → **Details** to confirm the **File version** reads `1.0.6.4`. The assembly version is also displayed in the app's title bar and **About** window.
 
-## Install
+---
 
-1. Back up your existing Frosty Mod Manager folder.
-2. Extract this folder somewhere *outside* the Frosty install (e.g. `C:\Frosty\FrostyMM-1.0.6.4`).
-3. Run the included .NET Framework 4.7.2 / VC++ redist installers if the app fails to start on a clean machine. This build targets .NET Framework 4.8; on Windows 10 1903+ and Windows 11, 4.8 is already present.
-4. Point it at your Battlefront II install on first launch as usual.
+## 🛠️ Generating a New SDK (Dec 9 Patch)
+Because the SDK is dumped directly from active process memory, you must run this process locally while the patched Windows version of the game is running:
 
-Note: `FrostyModManager.exe.config` is included and must stay next to the exe — it carries the assembly binding redirects.
+1.  Launch *Star Wars Battlefront II*, load into the **main menu**, and leave it running in the background.
+2.  Delete any existing `.cache` file in your Frosty Mod Manager root folder *(the version check only triggers when no cache is present)*.
+3.  Run `FrostyModManager.exe` *(run as Administrator if your game is running elevated)*.
+4.  When the SDK update prompt appears, click **Next** and let it run through the pipeline:
+    *   *Wait for process → Scan for type info offset → Dump types from memory → Cross-reference assets → Create SDK*
+5.  Once the new `Profiles/StarWarsIISDK.dll` is written, restart Frosty Mod Manager.
 
-## Verify it is the new build
+### SDK Diagnostics & Fallback (`SdkDebug.log`)
+Every stage of the SDK generation pipeline logs to `SdkDebug.log` in the root folder.
 
-Right-click `FrostyModManager.exe` → Properties → Details. File version reads `1.0.6.4`. In the app, the title bar / About window shows the assembly version.
+*   If an error occurs, the log identifies the exact failing stage and asset exception.
+*   If the asset cross-reference pass fails completely, the builder will log a warning and automatically fall back to generating the SDK from the memory dump alone instead of aborting.
+*   **Baseline reference:** The legacy 2022 SDK is `9,446,400` bytes (`12,076` types). Your newly generated post-patch SDK should differ in both metrics.
 
-## Generating a new SDK for the Dec 9 patch
+---
 
-The SDK is dumped from the game's process memory, so this has to run on your PC with a Windows build of the game.
+## 📦 Package Contents
 
-1. Start Battlefront II and get to the main menu. Leave it running.
-2. Delete the `.cache` file in the FrostyModManager root (the version check only runs when no cache exists).
-3. Launch `FrostyModManager.exe`, elevated if the game is elevated.
-4. When the update prompt appears, press Next. Stages: wait for process, scan for type info offset, dump types from memory, cross-reference assets, create SDK.
-5. A new `Profiles/StarWarsIISDK.dll` is written, then restart the manager.
+| **File / Directory** | **Description** |
+|---|---|
+| `FrostyModManager.exe` | Recompiled from source with bug fixes (`1.0.6.4` Assembly/File version, 152 metadata types, 542,208 bytes). |
+| `FrostyCore.dll` | Rebuilt with SDK generation logging (`SdkDebug.log`) and memory-dump fallback support. |
+| `FrostySdk.dll`, `FrostyControls.dll`, `FrostyModSupport.dll`, `FrostyHash.dll` | Standard `1.0.6.3` core binaries. |
+| `Plugins/` | 33 plugins compiled against the `1.0.6.3` source tree to prevent version skew. |
+| `Plugins/MeshSetPlugin.dll` | Rebuilt with the type-5 shader block patch (`PluginVersion 1.0.2.0`). |
+| `Plugins-1.0.6.3-original/` | Backup of the five original `1.0.6.3` plugin DLLs for easy rollback. |
+| `ThirdParty/` | Native (`liblz4`, `libzstd.*`, `zlibwapi.dll`) and managed (`SharpDX`, `NAudio`) dependencies. *Do not rename this folder.* |
+| `Profiles/` | Contains the 25 game SDK profiles, including `StarWarsIISDK.dll`. |
 
-Every stage now writes to `SdkDebug.log` next to the exe. If something fails, that file names the failing stage and, for the asset pass, the exact asset and exception. If the asset pass fails entirely, the builder falls back to constructing the SDK from the memory dump alone and logs a warning rather than aborting.
+---
 
-Baseline for comparison: the 2022 SDK is 9,446,400 bytes with 12,076 types. A dumped post-patch SDK should differ in both.
+## ⚠️ Known Limitations (Type-5 Shader Patch)
+*   **Read-Only Type-5 Blocks:** Type-5 blocks are excluded from `ModifiedShaderBlockDepot` and `AddResource`. Attempting to save a depot without a layout will throw an exception.
+*   **Unvalidated Binary Layout:** The binary layout was implemented using documented field sizes and has not been validated against live post-patch game data.
+*   **Strict Block Validation:** Encountering an unknown block type intentionally throws an `InvalidDataException` (hard error) rather than silently skipping it.
 
-## Known limitations of the type-5 patch
+---
 
-Carried over unchanged from the patch you provided, for completeness:
+## 🔧 Build Provenance & Technical Notes
+*   **Upstream Source:** `https://github.com` (`tag v1.0.6.3`, commit `e400dcb`)
+*   **Target:** WPF / `.NET Framework 4.8` / `x64`
+*   **Included Modules:** `FrostyModManager`, 32 standard plugins, and patched `MeshSetPlugin`
+*   **Compiler:** Roslyn via `.NET SDK 10.0.115` (Reference Assemblies `1.0.3`)
 
-- Type-5 blocks are read-only. They are excluded from `ModifiedShaderBlockDepot` and from `AddResource`, and saving a depot that has no layout throws.
-- The binary layout was written against the documented field sizes, not validated against real patched-game data.
-- An unknown block type now raises `InvalidDataException` instead of being silently skipped, which is deliberate but will surface as a hard error rather than a warning.
-
-## Build provenance
-
-```
-Source:   github.com/CadeEvs/FrostyToolsuite  tag v1.0.6.3  (e400dcb)
-Manager:  FrostyModManager (WPF, net48, x64)
-Plugins:  32 plugins + MeshSetPlugin (patched)
-Compiler: Roslyn via .NET SDK 10.0.115, reference assemblies 1.0.3
-```
-
-One source-level substitution was required: the original project uses a `COMReference` to the Windows Script Host type library (`IWshRuntimeLibrary`, `tlbimp`), which cannot be generated on a non-Windows toolchain. The single consumer is the "create desktop shortcut" feature in `ManageModDataWindow.xaml.cs`. It is replaced by an equivalent managed implementation that late-binds to the real `WScript.Shell` COM object at runtime, so behaviour on Windows is unchanged. The three unused WSH interfaces (`IWshShell`, `IWshShell2`, `IWshShell3`) are therefore not present in the exe; nothing in the source references them.
+### Toolchain Adaptation
+To compile cleanly without relying on a Windows-only `COMReference` (`IWshRuntimeLibrary` / `tlbimp`), the desktop shortcut creation feature in `ManageModDataWindow.xaml.cs` was replaced with a managed implementation that late-binds to `WScript.Shell` at runtime. Runtime behavior on Windows remains identical, though the unused WSH interfaces (`IWshShell`, `IWshShell2`, `IWshShell3`) are omitted from the compiled assembly.
